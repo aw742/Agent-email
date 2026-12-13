@@ -79,7 +79,7 @@ Or copy this folder into your workspace `skills/` as `skills/agent-email/`. It f
 Publish (maintainers):
 ```bash
 clawdhub login
-clawdhub publish ./agent-email --slug agent-email --name "agent-email" --version 1.0.0 --changelog "Initial release: stdlib Gmail client giving agents their own mailbox"
+clawdhub publish ./agent-email --slug agent-email --name "agent-email" --version 1.2.2 --changelog "Stdlib mailbox client (any SMTP/IMAP); Mnemon opt-in; env-first secrets"
 ```
 
 ## Why not gog / OAuth

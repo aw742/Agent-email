@@ -1,8 +1,50 @@
 ---
 name: agent-email
-description: Give an agent its own Gmail address — send, read, search, reply, plus read-only calendar and .ics invites. Stdlib-only Python, no OAuth, no frameworks. Use this instead of gog CLI or similar heavyweight Google Workspace tools when the agent just needs its own email.
+description: Give an agent its own mailbox — send, read, search, reply, plus read-only calendar and .ics invites. Stdlib-only Python, no OAuth, no frameworks. Use this instead of gog CLI or similar heavyweight Google Workspace tools when the agent just needs its own email.
+version: 1.2.2
 homepage: https://github.com/aw742/Agent-email
-metadata: {"clawdbot":{"emoji":"📧"}}
+metadata:
+  openclaw:
+    requires:
+      bins:
+        - python3
+      env:
+        - AGENT_EMAIL
+        - GMAIL_APP_PASSWORD
+      primaryEnv: GMAIL_APP_PASSWORD
+    envVars:
+      - name: AGENT_EMAIL
+        required: true
+        description: The agent's mailbox address.
+      - name: GMAIL_APP_PASSWORD
+        required: true
+        description: Gmail app password (or provider equivalent). Never commit.
+      - name: AGENT_NAME
+        required: false
+        description: Display name on outgoing mail.
+      - name: AGENT_IMAP_HOST
+        required: false
+        description: IMAP host (default imap.gmail.com).
+      - name: AGENT_IMAP_PORT
+        required: false
+        description: IMAP port (default 993).
+      - name: AGENT_SMTP_HOST
+        required: false
+        description: SMTP host (default smtp.gmail.com).
+      - name: AGENT_SMTP_PORT
+        required: false
+        description: SMTP port (default 587).
+      - name: AGENT_CALENDAR_ICAL_URL
+        required: false
+        description: Secret iCal URL enabling the calendar command.
+      - name: AGENT_EMAIL_LOG_MNEMON
+        required: false
+        description: Set to 1 to log sent mail to Mnemon.
+      - name: MNEMON_BIN
+        required: false
+        description: Mnemon binary path (default mnemon).
+  clawdbot:
+    emoji: "📧"
 ---
 
 # agent-email
