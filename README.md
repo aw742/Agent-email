@@ -121,4 +121,4 @@ Off by default. With it off — or if the binary is missing — sending is byte-
 
 ## License
 
-MIT — see `LICENSE`. Fork it, rename it, ship it.
+MIT-0 (MIT No Attribution) — see `LICENSE`. ClawHub publishes under MIT-0. Fork it, rename it, ship it.
