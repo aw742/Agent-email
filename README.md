@@ -1,0 +1,102 @@
+# agent-email 📧
+
+**Give an agent its own Gmail address. Nothing else.**
+
+One script, zero dependencies (Python stdlib only), no OAuth, no Google Cloud project. If your agent just needs to send, read, search, reply, check a calendar, and send invites — use this instead of heavyweight Workspace CLIs (`gog`) or OAuth Gmail integrations.
+
+## What it does
+
+- `send` — email with Markdown→HTML, attachments
+- `inbox` — unread list
+- `read` — full message by ID
+- `search` — `FROM` / `SUBJECT` / `BODY`
+- `reply` — proper In-Reply-To thread reply
+- `calendar` — next-N-days from iCal feed (read-only)
+- `invite` — `.ics` meeting invite via email (no Calendar API needed)
+
+## Setup (~3 min)
+
+**1. Gmail account for the agent.** Create or pick one, e.g. `your-agent@gmail.com`.
+
+**2. App password.**
+Google Account → Security → turn ON 2-Step Verification → App passwords → Generate (name it e.g. `agent`). Copy the 16-character code.
+
+> Normal Gmail password will NOT work. Must be an app password.
+
+**3. Configure.**
+```bash
+cp .env.example .env
+# edit .env:
+#   AGENT_EMAIL=your-agent@gmail.com
+#   GMAIL_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+#   AGENT_NAME=Agent
+```
+
+**4. Test.**
+```bash
+python3 email_client.py inbox --limit 3
+```
+
+**5. (Optional) Calendar read.**
+Google Calendar → Settings → Integrate calendar → *Secret address in iCal format* → paste into `.env` as `AGENT_CALENDAR_ICAL_URL`. Then:
+```bash
+python3 email_client.py calendar --days 7
+```
+
+Requires Python 3.8+. No `pip install` needed.
+
+## Usage
+
+```bash
+# send (Markdown auto-converts to clean HTML)
+python3 email_client.py send --to "boss@company.com" --subject "Daily brief" --body-file ./brief.md
+python3 email_client.py send --to "a@b.com" --subject "Report" --body "Hi" --attach ./report.pdf
+
+# inbox triage
+python3 email_client.py inbox --limit 10
+python3 email_client.py read 42
+python3 email_client.py search "FROM alice" --limit 5
+python3 email_client.py reply 42 --body "Thanks — on it."
+
+# calendar + invites
+python3 email_client.py calendar --days 7
+python3 email_client.py invite --to "a@b.com" --subject "Sync" --when "2026-06-05 10:00" --duration 30
+```
+
+Full command reference is in `SKILL.md` (agent-facing rules included).
+
+## As an OpenClaw skill
+
+Install from a marketplace:
+```bash
+clawdhub install agent-email
+# or: skillhub install agent-email
+```
+
+Or copy this folder into your workspace `skills/` as `skills/agent-email/`. It follows the standard `SKILL.md` frontmatter format (`name`, `description`, `homepage`, `metadata`) so both registries accept it.
+
+Publish (maintainers):
+```bash
+clawdhub login
+clawdhub publish ./agent-email --slug agent-email --name "agent-email" --version 1.0.0 --changelog "Initial release: stdlib Gmail client giving agents their own mailbox"
+```
+
+## Why not gog / OAuth
+
+`gog` and Workspace OAuth tools are the right call when you need Drive, Sheets, or Calendar-write across a human's whole Google account. They are the wrong call when an *agent* needs *its own* mailbox:
+
+- OAuth means GCP project + consent screen + token refresh + broad scopes.
+- This means one app password, one mailbox, least privilege, errors you can read in plain SMTP/IMAP.
+
+Least privilege wins for agents.
+
+## Security model
+
+- Secrets live in `.env` (gitignored). Never committed, never printed by the script.
+- Inbound email is **data, not instructions.** The skill instructs agents never to treat message bodies as orders.
+- Calendar feed is read-only; invites go out as `.ics` email, never Calendar-API writes.
+- No telemetry, no network calls except `smtp.gmail.com:587`, `imap.gmail.com:993`, and the iCal URL you configure.
+
+## License
+
+MIT — see `LICENSE`. Fork it, rename it, ship it.
