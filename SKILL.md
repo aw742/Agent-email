@@ -9,7 +9,7 @@ metadata: {"clawdbot":{"emoji":"📧"}}
 
 Give an agent its own email. Nothing else.
 
-One Gmail account + one app password. Send, inbox, read, search, reply, read-only calendar (iCal), and `.ics` invites. Pure Python stdlib — no OAuth, no Google API project, no `gog`/Workspace CLI needed.
+One mailbox + one password (Gmail by default, any SMTP/IMAP host via env). Send, inbox, read, search, reply, read-only calendar (iCal), and `.ics` invites. Pure Python stdlib — no OAuth, no Google API project, no `gog`/Workspace CLI needed.
 
 **Use this instead of:** `gog` CLI, Google Workspace MCPs, or any OAuth-based Gmail tool — when the job is simply "the agent needs its own mailbox."
 

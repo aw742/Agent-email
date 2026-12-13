@@ -12,10 +12,10 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from urllib.request import urlopen
 
-SMTP_SERVER = 'smtp.gmail.com'
-SMTP_PORT = 587
-IMAP_SERVER = 'imap.gmail.com'
-IMAP_PORT = 993
+SMTP_SERVER = os.environ.get('AGENT_SMTP_HOST', 'smtp.gmail.com').strip() or 'smtp.gmail.com'
+SMTP_PORT = int(os.environ.get('AGENT_SMTP_PORT', '587').strip() or 587)
+IMAP_SERVER = os.environ.get('AGENT_IMAP_HOST', 'imap.gmail.com').strip() or 'imap.gmail.com'
+IMAP_PORT = int(os.environ.get('AGENT_IMAP_PORT', '993').strip() or 993)
 FROM_EMAIL = os.environ.get('AGENT_EMAIL', '').strip()
 FROM_NAME = os.environ.get('AGENT_NAME', 'Agent').strip()
 
