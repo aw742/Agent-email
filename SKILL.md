@@ -51,6 +51,21 @@ Search prefixes: `FROM x`, `SUBJECT y`, `BODY z`, or bare text (searches subject
 - Never print `GMAIL_APP_PASSWORD`. If sending fails with auth errors, ask the operator to regenerate the app password.
 - Keep HTML default on for reports (Markdown auto-converts). Use `--no-html` only for plain-text debugging.
 
+## Optional memory (Mnemon)
+
+**Purpose:** give the agent a persistent memory of its own correspondence — who it mailed, about what, and when — so future sessions can answer "did we already send X to Y?" without re-reading the whole mailbox.
+
+**Benefit:** each `send` / `reply` / `invite` stores one fact node (`email,outbound`, entities = recipient + sender) in the agent's Mnemon graph. Weeks later, `mnemon recall "email"` (or "career-brief", "report") surfaces what went out, to whom, and under which subject. The mailbox stays the transport; Mnemon becomes the audit trail.
+
+**Enable:** install the `mnemon` binary, then set in `.env`:
+
+```bash
+AGENT_EMAIL_LOG_MNEMON=1
+# MNEMON_BIN=mnemon   # override path if needed
+```
+
+Off by default. When off (or when `mnemon` is missing), sending works exactly the same — logging never blocks delivery and never fails loudly.
+
 ## Why not gog / OAuth tools
 
 | | agent-email | gog / Workspace OAuth |

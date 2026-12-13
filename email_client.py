@@ -214,13 +214,14 @@ def _render_table(rows: list, has_header: bool) -> str:
     return html
 
 def _log_to_mnemon(action, to, subject):
-    """Opt-in activity log. Set AGENT_EMAIL_LOG_MNEMON=1 to enable. Never blocks sending."""
+    """Optional memory layer. Set AGENT_EMAIL_LOG_MNEMON=1 to enable. Never blocks sending."""
     if os.environ.get('AGENT_EMAIL_LOG_MNEMON', '') != '1':
         return
     try:
+        mnemon_bin = os.environ.get('MNEMON_BIN', 'mnemon').strip() or 'mnemon'
         content = f"Email {action} to {to} — subject: '{subject}'"
         subprocess.run(
-            ['mnemon', 'remember', content, '--cat', 'fact', '--imp', '4',
+            [mnemon_bin, 'remember', content, '--cat', 'fact', '--imp', '4',
              '--tags', 'email,outbound', '--entities', f'{to},{FROM_EMAIL}',
              '--source', 'agent'],
             capture_output=True, timeout=10

@@ -97,6 +97,22 @@ Least privilege wins for agents.
 - Calendar feed is read-only; invites go out as `.ics` email, never Calendar-API writes.
 - No telemetry, no network calls except `smtp.gmail.com:587`, `imap.gmail.com:993`, and the iCal URL you configure.
 
+## Optional memory (Mnemon)
+
+**Purpose:** Mnemon is the agent's long-term memory graph. When enabled, every mail the agent sends (`send` / `reply` / `invite`) also stores one fact — recipient, subject, timestamp — so later sessions can recall correspondence without digging through IMAP.
+
+**Benefit:** turns a mailbox into an audit trail. "Did we send the Q3 report to the board?" becomes a memory query instead of an inbox search. Combined with the agent's other Mnemon facts (decisions, entities, briefs), sent mail becomes part of the knowledge the agent reasons over — which is the whole point of giving an agent *its own* address rather than a shared inbox.
+
+**Enable:**
+
+```bash
+# install mnemon first (https://github.com/openclaw/mnemon or your build)
+AGENT_EMAIL_LOG_MNEMON=1
+# MNEMON_BIN=mnemon   # only if the binary isn't on PATH
+```
+
+Off by default. With it off — or if the binary is missing — sending is byte-identical and never errors. Logging is fire-and-forget with a 10s timeout.
+
 ## License
 
 MIT — see `LICENSE`. Fork it, rename it, ship it.
