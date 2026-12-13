@@ -113,6 +113,12 @@ AGENT_EMAIL_LOG_MNEMON=1
 
 Off by default. With it off — or if the binary is missing — sending is byte-identical and never errors. Logging is fire-and-forget with a 10s timeout.
 
+## Links
+
+- This repo: https://github.com/aw742/Agent-email
+- OpenClaw: https://github.com/openclaw/openclaw
+- Mnemon (optional memory): https://github.com/mnemon-dev/mnemon
+
 ## License
 
 MIT — see `LICENSE`. Fork it, rename it, ship it.

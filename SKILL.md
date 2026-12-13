@@ -1,7 +1,7 @@
 ---
 name: agent-email
 description: Give an agent its own Gmail address — send, read, search, reply, plus read-only calendar and .ics invites. Stdlib-only Python, no OAuth, no frameworks. Use this instead of gog CLI or similar heavyweight Google Workspace tools when the agent just needs its own email.
-homepage: https://github.com/
+homepage: https://github.com/aw742/Agent-email
 metadata: {"clawdbot":{"emoji":"📧"}}
 ---
 
@@ -77,6 +77,12 @@ Off by default. When off (or when `mnemon` is missing), sending works exactly th
 | Audit | every send is one SMTP call | opaque API layers |
 
 If the task needs Drive/Sheets/Calendar-write, use those tools. If the task is "agent with email," use this.
+
+## Links
+
+- Skill source: https://github.com/aw742/Agent-email
+- OpenClaw (agent runtime this skill is built for): https://github.com/openclaw/openclaw
+- Mnemon (optional memory layer): https://github.com/mnemon-dev/mnemon (`go install github.com/mnemon-dev/mnemon@latest`)
 
 ## Files
 
