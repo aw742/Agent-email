@@ -21,7 +21,9 @@ FROM_NAME = os.environ.get('AGENT_NAME', 'Agent').strip()
 
 
 def _load_dotenv():
-    """Load .env (cwd, script dir, ~/.openclaw/.env) into os.environ without overwriting real env."""
+    """Secrets precedence: real env > systemd/vault-injected env > .env file. Never overwrite real env.
+    Warn if .env is group/world-readable."""
+    import stat as _stat
     candidates = [
         Path.cwd() / '.env',
         Path(__file__).resolve().parent / '.env',
@@ -29,6 +31,9 @@ def _load_dotenv():
     ]
     for env_path in candidates:
         try:
+            st = env_path.stat()
+            if st.st_mode & 0o077:
+                print(f"WARN: {env_path} is group/world-readable (mode {oct(st.st_mode & 0o777)}). Run: chmod 600 {env_path}", file=sys.stderr)
             for line in env_path.read_text().splitlines():
                 s = line.strip()
                 if not s or s.startswith('#'):
@@ -47,6 +52,7 @@ def _load_dotenv():
 
 
 _load_dotenv()
+_load_dotenv()
 FROM_EMAIL = os.environ.get('AGENT_EMAIL', '').strip()
 FROM_NAME = os.environ.get('AGENT_NAME', 'Agent').strip()
 CALENDAR_ICAL_URL = os.environ.get('AGENT_CALENDAR_ICAL_URL', '').strip()
@@ -54,6 +60,14 @@ APP_PASSWORD = os.environ.get('GMAIL_APP_PASSWORD', '').strip() or None
 
 
 def _require_config():
+    try:
+        for _p in (Path.cwd() / '.env', Path(__file__).resolve().parent / '.env'):
+            if _p.exists():
+                import stat as _stat
+                if _p.stat().st_mode & 0o077:
+                    print(f"WARN: {_p} should be 600. Run: chmod 600 {_p}", file=sys.stderr)
+    except Exception:
+        pass
     missing = []
     if not FROM_EMAIL:
         missing.append('AGENT_EMAIL')

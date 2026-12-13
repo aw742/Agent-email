@@ -91,6 +91,27 @@ If the task needs Drive/Sheets/Calendar-write, use those tools. If the task is "
 - OpenClaw (agent runtime this skill is built for): https://github.com/openclaw/openclaw
 - Mnemon (optional memory layer): https://github.com/mnemon-dev/mnemon (`go install github.com/mnemon-dev/mnemon@latest`)
 
+## Secrets: how to run this safely
+
+**Precedence (first set wins, nothing overwrites real env):**
+1. Process env (systemd `EnvironmentFile=`, 1Password `op run --env-file`, Vault agent, Docker secrets) — preferred on shared/team hosts.
+2. `.env` in cwd, script dir, or `~/.openclaw/.env` — fine for a personal VPS where you are the only shell user. Must be `chmod 600` (the script warns if it isn't).
+
+**Examples:**
+```bash
+# systemd unit drop-in (root-only path, no repo secret):
+# /etc/systemd/system/agent-mail.service.d/secrets.conf
+# [Service]
+# EnvironmentFile=/run/secrets/agent-email.env   # 600, root:root
+
+# 1Password (no secret on disk at all):
+op run --env-file=.env.template -- python3 email_client.py inbox
+
+# Vault agent: render to /run/secrets, point EnvironmentFile there.
+```
+
+**Rotate:** Google Account → Security → App passwords → Revoke → generate new → replace the one value wherever you inject it. No code changes.
+
 ## Security model (honest version)
 
 **What protects you:**
