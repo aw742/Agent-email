@@ -36,6 +36,7 @@ cp .env.example .env
 ```bash
 python3 email_client.py inbox --limit 3
 ```
+The app password lives **only** in your local `.env` (`GMAIL_APP_PASSWORD`, gitignored). It is never printed, never committed, and only ever sent to `smtp.gmail.com:587` / `imap.gmail.com:993` over TLS. Revoke anytime: Google Account → Security → App passwords → Revoke.
 
 **5. (Optional) Calendar read.**
 Google Calendar → Settings → Integrate calendar → *Secret address in iCal format* → paste into `.env` as `AGENT_CALENDAR_ICAL_URL`. Then:
@@ -43,7 +44,7 @@ Google Calendar → Settings → Integrate calendar → *Secret address in iCal 
 python3 email_client.py calendar --days 7
 ```
 
-Requires Python 3.8+. No `pip install` needed.
+Requires Python 3.8+. No `pip install` needed — stdlib only (`smtplib`, `imaplib`, `email`, `urllib`), so there is no supply chain to audit.
 
 ## Usage
 
