@@ -51,12 +51,65 @@ def _load_dotenv():
             continue
 
 
-_load_dotenv()
-_load_dotenv()
-FROM_EMAIL = os.environ.get('AGENT_EMAIL', '').strip()
-FROM_NAME = os.environ.get('AGENT_NAME', 'Agent').strip()
-CALENDAR_ICAL_URL = os.environ.get('AGENT_CALENDAR_ICAL_URL', '').strip()
-APP_PASSWORD = os.environ.get('GMAIL_APP_PASSWORD', '').strip() or None
+def _keyring_get(name):
+    """Optional OS keychain lookup. Silent skip on any failure (missing tools, locked, absent).
+    Order: secret-tool (Linux) -> python secretstorage (Linux) -> `security` (macOS Keychain).
+    Windows: install `pip install keyring` and set AGENT_KEYRING_BACKEND, or use env injection."""
+    # Linux: secret-tool binary (no python deps)
+    try:
+        import subprocess as _sp
+        r = _sp.run(['secret-tool', 'lookup', 'openclaw-key', name],
+                    capture_output=True, text=True, timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    except Exception:
+        pass
+    # Linux: python secretstorage
+    try:
+        import secretstorage as _ss
+        bus = _ss.dbus_init()
+        coll = _ss.get_default_collection(bus)
+        if not coll.is_locked():
+            for item in coll.get_all_items():
+                if item.get_label() == f'openclaw/{name}':
+                    s = item.get_secret()
+                    return s.decode('utf-8', errors='replace').strip() if isinstance(s, bytes) else str(s).strip()
+    except Exception:
+        pass
+    # macOS: Keychain via security CLI (service=openclaw, account=NAME)
+    try:
+        import subprocess as _sp, sys as _sys
+        if _sys.platform == 'darwin':
+            r = _sp.run(['security', 'find-generic-password', '-s', 'openclaw', '-a', name, '-w'],
+                        capture_output=True, text=True, timeout=5)
+            if r.returncode == 0 and r.stdout.strip():
+                return r.stdout.strip()
+    except Exception:
+        pass
+    return ''
+
+
+def _sec_get(name, default=''):
+    """Precedence: real env > OS keychain > .env files > default. Never prints values."""
+    v = os.environ.get(name, '').strip()
+    if v:
+        return v
+    v = _keyring_get(name)
+    if v:
+        return v
+    _load_dotenv()
+    return os.environ.get(name, default).strip() if os.environ.get(name) else (default or '').strip()
+
+
+_load_dotenv()  # prime .env early so SMTP/IMAP host overrides below see file values
+SMTP_SERVER = _sec_get('AGENT_SMTP_HOST', 'smtp.gmail.com') or 'smtp.gmail.com'
+SMTP_PORT = int(_sec_get('AGENT_SMTP_PORT', '587') or 587)
+IMAP_SERVER = _sec_get('AGENT_IMAP_HOST', 'imap.gmail.com') or 'imap.gmail.com'
+IMAP_PORT = int(_sec_get('AGENT_IMAP_PORT', '993') or 993)
+FROM_EMAIL = _sec_get('AGENT_EMAIL', '')
+FROM_NAME = _sec_get('AGENT_NAME', 'Agent')
+CALENDAR_ICAL_URL = _sec_get('AGENT_CALENDAR_ICAL_URL', '')
+APP_PASSWORD = _sec_get('GMAIL_APP_PASSWORD', '') or None
 
 
 def _require_config():

@@ -133,6 +133,29 @@ If the task needs Drive/Sheets/Calendar-write, use those tools. If the task is "
 - OpenClaw (agent runtime this skill is built for): https://github.com/openclaw/openclaw
 - Mnemon (optional memory layer): https://github.com/mnemon-dev/mnemon (`go install github.com/mnemon-dev/mnemon@latest`)
 
+
+## Secrets: env-first, keychain-optional
+
+**Precedence (first set wins, nothing overwrites real env):**
+1. Process env (systemd `EnvironmentFile=`, 1Password `op run --env-file`, Vault agent, Docker secrets)
+2. OS keychain — **optional, silent when absent:**
+   - Linux: `secret-tool` (install `libsecret-tools`) or `pip install secretstorage keyring`
+   - macOS: Keychain via built-in `security` CLI — no install needed:
+     `security add-generic-password -s openclaw -a GMAIL_APP_PASSWORD -w`
+   - Windows: `pip install keyring` (Credential Manager backend), or use env injection
+   - Headless/server with no keychain: skip it entirely — env + `.env` is the supported path
+3. `.env` in cwd, script dir, or `~/.openclaw/.env` — fine for a personal VPS where you are the only shell user. Must be `chmod 600` (the script warns if it isn't).
+
+**Store a key (example):**
+```bash
+# Linux keyring:
+secret-tool store --label 'openclaw/GMAIL_APP_PASSWORD' openclaw-key GMAIL_APP_PASSWORD
+# macOS Keychain:
+security add-generic-password -s openclaw -a GMAIL_APP_PASSWORD -w
+# Verify (name only, never prints the value):
+python3 email_client.py inbox --limit 1
+```
+
 ## Secrets: how to run this safely
 
 **Precedence (first set wins, nothing overwrites real env):**
