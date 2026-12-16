@@ -66,6 +66,33 @@ python3 email_client.py invite --to "a@b.com" --subject "Sync" --when "2026-06-0
 
 Full command reference is in `SKILL.md` (agent-facing rules included).
 
+## As an MCP server (any MCP app)
+
+`mcp_server.py` wraps the CLI as MCP tools — `email_send`, `email_inbox`, `email_read`, `email_search`, `email_reply`, `email_calendar`, `email_invite` — over stdio. Hand-rolled JSON-RPC, still zero dependencies. Secrets stay in env / `.env` exactly as for the CLI; the server must run in this folder (or with the same env) so `.env` resolution matches.
+
+Claude Desktop / Cursor (`mcpServers` config):
+
+```json
+{
+  "mcpServers": {
+    "agent-email": {
+      "command": "python3",
+      "args": ["/path/to/agent-email/mcp_server.py"],
+      "env": { "AGENT_EMAIL": "your-agent@gmail.com" }
+    }
+  }
+}
+```
+
+mcporter:
+
+```bash
+mcporter config add agent-email --command python3 --arg /path/to/agent-email/mcp_server.py
+mcporter call agent-email.email_inbox limit=2
+```
+
+Keep it local: stdio only, no HTTP transport. A remote MCP endpoint holding a mailbox password needs real authentication first — that is deliberately not included.
+
 ## As an OpenClaw skill
 
 Install from a marketplace:
